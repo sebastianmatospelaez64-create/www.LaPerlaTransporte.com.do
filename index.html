@@ -230,6 +230,9 @@
     .trust-item span { color: var(--muted); font-size: 13px; }
 
     section { padding: 100px 0; }
+    section[id] { scroll-margin-top: 82px; }
+    [data-page].page-hidden { display: none; }
+    [data-page].page-visible { animation: page-enter 400ms ease both; }
     @keyframes page-enter {
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
@@ -255,7 +258,10 @@
     }
     .section-heading p { margin: 0; color: var(--muted); }
 
-    .services { background: var(--white); }
+    .services {
+      background: var(--ivory);
+      border-top: 3px solid var(--pearl);
+    }
     .service-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -277,7 +283,8 @@
 
     .about {
       padding: 0;
-      background: var(--ivory);
+      background: var(--white);
+      border-top: 3px solid var(--pearl);
     }
     .about-grid {
       display: grid;
@@ -309,7 +316,11 @@
       font-weight: 600;
     }
 
-    .values { background: var(--ocean); color: var(--white); }
+    .values {
+      background: var(--ocean);
+      border-top: 3px solid var(--pearl);
+      color: var(--white);
+    }
     .values .section-heading h2 { color: var(--white); }
     .values .section-heading p { color: rgba(255,255,255,0.65); }
     .value-grid {
@@ -331,6 +342,7 @@
       background:
         linear-gradient(rgba(245,248,251,0.94), rgba(245,248,251,0.94)),
         url("https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1600&q=75") center / cover;
+      border-top: 3px solid var(--pearl);
     }
     .booking-grid {
       display: grid;
@@ -425,6 +437,7 @@
       .topbar-inner { justify-content: center; }
       .topbar-inner span { display: none; }
       .navbar, .nav-inner { height: 72px; }
+      section[id] { scroll-margin-top: 72px; }
       .nav-links { top: 72px; }
       .brand-logo { width: 88px; height: 52px; }
       .brand-name { font-size: 15px; }
@@ -667,6 +680,30 @@
   <script>
     const menuToggle = document.querySelector(".menu-toggle");
     const navLinks = document.querySelector(".nav-links");
+    const pageLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+
+    function showPage() {
+      const requestedPage = window.location.hash.slice(1) || "inicio";
+      const validPages = ["inicio", "nosotros", "servicios", "valores", "reservar"];
+      const activePage = validPages.includes(requestedPage) ? requestedPage : "inicio";
+
+      document.querySelectorAll("[data-page]").forEach((element) => {
+        const isActive = element.dataset.page === activePage;
+        element.classList.toggle("page-hidden", !isActive);
+        element.classList.toggle("page-visible", isActive);
+      });
+      pageLinks.forEach((link) => {
+        if (link.getAttribute("href") === `#${activePage}`) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+      window.scrollTo(0, 0);
+    }
+
+    window.addEventListener("hashchange", showPage);
+    showPage();
 
     menuToggle.addEventListener("click", () => {
       const isOpen = navLinks.classList.toggle("open");
